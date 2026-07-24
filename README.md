@@ -29,7 +29,7 @@ This project automates the complete ETL process by:
 
 ---
 
-## APIFAST Examples
+## FastApi Examples
 
 ![Top providers](assets/api/top-providers.png)
 
