@@ -17,7 +17,7 @@ Take the project from the current ETL (**v0.1.0**) to a **v1.0.0**: a modern ELT
 | Python, pandas, SQL, PostgreSQL, Docker, FastAPI, pytest | Already in the project | All |
 | GitHub Actions | Already in the project (cron only) → extended to CI | 0 |
 | GitHub Projects, branch protection, ruff, pre-commit | New (workflow) | 0 |
-| CodeRabbit | Optional, to be evaluated | 0.2 |
+| CodeRabbit | Adopted (free OSS plan) | 0.2 |
 | Raw layer / ELT in PostgreSQL (`jsonb`) | New (concept) | 1 |
 | **dbt** | New | 2 |
 | **Airflow** | New | 3 |
@@ -66,8 +66,8 @@ CI: ruff + pytest + dbt build on every PR
 **0.2 — Code (via PR)**
 - CI on every PR: `ruff` + `pytest`
 - Add the CI job as a required check in the `main` ruleset
-- Fix bugs and tech debt (candidates: an API error ends the pipeline as if there were no more data; `$where` built with f-strings; unpinned dependencies)
-- Evaluate CodeRabbit (cost for public repos, real usefulness) and enable it only if worth it
+- Fix bugs and tech debt (candidates: an API error ends the pipeline as if there were no more data; `$where` built with f-strings; unpinned dependencies), released as patch `v0.1.1`
+- Evaluate CodeRabbit (cost for public repos, real usefulness) and enable it only if worth it: adopted
 
 **I should be able to explain:** my workflow (issue → branch → PR → CI → review → merge → tag).
 
@@ -152,10 +152,18 @@ Databricks / Delta Lake, Athena, Azure (ADLS, Data Factory), Terraform: only if 
 | 2026-12-01 | 0 | `main` protection moved forward to 0.1; everything goes through PRs from now on | Practice the PR workflow from the very first change |
 | 2026-12-01 | 0 | All documentation and the GitHub Project in English | Consistency with the codebase and a wider audience |
 | 2026-12-01 | 0 | Python 3.12 and pandas pinned to 2.3.x (not 3.x) | pandas 3 changes defaults (string dtype, copy-on-write) and deprecates `inplace`; migrating is a separate task |
+| 2026-12-02 | 0 | Bug fixes ship as patch releases of the current version (`v0.1.1`), not with the phase's minor tag | Fixes to the existing pipeline aren't new features; release them as soon as they're merged |
+| 2026-12-02 | 0 | CodeRabbit kept (free OSS plan; reviews triggered with `@coderabbitai review` until the repo has 10 stars) | Tried on #20: one useful, low-noise finding at no cost |
 
 ## 8. Changelog
 
 ### [Unreleased]
+
+### [0.1.1] — pipeline fixes
+- API errors fail the run (non-zero exit) instead of ending it as if there were no more data (#10).
+- Incremental mode computes its start dates once per run, so it no longer skips rows; `$where` built in one tested function with quote escaping (#11).
+- CI (ruff + pytest) on every PR, pre-commit hooks, pinned dependencies.
+- CodeRabbit reviews on pull requests.
 - Roadmap created.
 - GitHub Project, milestones, labels and `main` protection.
 - Documentation reviewed against the code (README, architecture, data dictionary, data quality, `.env.example`).
