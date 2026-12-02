@@ -1,19 +1,19 @@
 
 -- Which departments have the most signed contracts?
-WITH 
+WITH
 department_per_entity AS (
 SELECT e.id_entity, l.department FROM entity AS e
 INNER JOIN location AS l ON l.id_location = e.id_location
 )
 SELECT l.department, COUNT(c.id_contract) AS total_contracts FROM department_per_entity AS l
 INNER JOIN contract AS c ON l.id_entity = c.id_entity
-GROUP BY l.department 
+GROUP BY l.department
 ORDER BY total_contracts DESC
 
 
 -- Which contract type moves the most money?
-SELECT contract_type, SUM(contract_value) AS total_value_contracts FROM contract 
-GROUP BY contract_type 
+SELECT contract_type, SUM(contract_value) AS total_value_contracts FROM contract
+GROUP BY contract_type
 ORDER BY total_value_contracts DESC
 
 -- Which entities sign the most contracts?
@@ -31,7 +31,7 @@ WITH period_liquidation AS (
 SELECT AVG(end_liquidation - start_liquidation) AS average_liquidation_period FROM period_liquidation
 
 -- Evolution between the two years:
-SELECT 
+SELECT
     d.year,
     COUNT(1) AS total_contracts,
     SUM(c.contract_value) AS total_value

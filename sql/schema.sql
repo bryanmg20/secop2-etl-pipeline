@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS secop2ce.location(
     id_location SERIAL PRIMARY KEY,
     department VARCHAR(100) NOT NULL,
     city VARCHAR(100) NOT NULL,
-    
+
     UNIQUE(department, city)
 );
 

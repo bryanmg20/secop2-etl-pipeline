@@ -129,13 +129,23 @@ class ContractResponse(BaseModel):
 
 
 class ContractFilterParams(BaseModel):
-    contract_state: str | None = Field(default=None, description="Contract status, for example ACTIVO or TERMINADO.", example="ACTIVO")
-    method_of_contracting: str | None = Field(default=None, description="Procurement method used.", example="Contratación directa")
-    source_of_resources: str | None = Field(default=None, description="Source of the contract resources.", example="SISTEMA DE RENTAS GENERALES")
-    destination_of_expense: str | None = Field(default=None, description="Destination of the associated expense.", example="Educación")
+    contract_state: str | None = Field(
+        default=None, description="Contract status, for example ACTIVO or TERMINADO.", example="ACTIVO"
+    )
+    method_of_contracting: str | None = Field(
+        default=None, description="Procurement method used.", example="Contratación directa"
+    )
+    source_of_resources: str | None = Field(
+        default=None, description="Source of the contract resources.", example="SISTEMA DE RENTAS GENERALES"
+    )
+    destination_of_expense: str | None = Field(
+        default=None, description="Destination of the associated expense.", example="Educación"
+    )
     contract_type: str | None = Field(default=None, description="Contract type.", example="Prestación de servicios")
     year: int | None = Field(default=None, description="Year the contract was signed.", example=2024)
-    department: str | None = Field(default=None, description="Department of the contracting party, as text or full name.", example="ANTIOQUIA")
+    department: str | None = Field(
+        default=None, description="Department of the contracting party, as text or full name.", example="ANTIOQUIA"
+    )
     min_contract_value: float | None = Field(default=None, description="Minimum contract value.", example=1000000)
     max_contract_value: float | None = Field(default=None, description="Maximum contract value.", example=50000000)
 
@@ -150,7 +160,9 @@ class TopProvidersResponse(BaseModel):
 class TopEntitiesResponse(BaseModel):
     id_entity: int = Field(..., description="Id of the entity", example=702486788)
     nit_entity: int = Field(..., description="NIT of the entity", example=900959048)
-    name_entity: str = Field(..., description="Name of the entity", example="SUBRED INTEGRADA DE SERVICIOS DE SALUD SUR OCCIDENTE ESE")
+    name_entity: str = Field(
+        ..., description="Name of the entity", example="SUBRED INTEGRADA DE SERVICIOS DE SALUD SUR OCCIDENTE ESE"
+    )
     contract_count: int = Field(..., description="Count of the contracts", example=63974)
 
 

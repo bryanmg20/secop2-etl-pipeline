@@ -17,16 +17,14 @@ logger = logging.getLogger(__name__)
 app = FastAPI(
     title="SECOP II Electronics Contracts API",
     version="0.1.0",
-    description=(
-        "API to query public contracts, entities, providers, and rankings derived "
-        "from the SECOP II dataset."
-    ),
+    description=("API to query public contracts, entities, providers, and rankings derived from the SECOP II dataset."),
     contact={"name": "Bryan", "email": "bryanmontoyagalindo@outlook.com"},
 )
 
 app.include_router(ranking_router, prefix="/contracts", tags=["Rankings"])
 app.include_router(contract_router, prefix="/contracts", tags=["Contracts"])
 app.include_router(actors_router, tags=["Actors"])
+
 
 @app.get(
     "/",
@@ -35,12 +33,18 @@ app.include_router(actors_router, tags=["Actors"])
     description="Returns a welcome message with the interactive documentation route.",
 )
 async def root():
-    return root_response(message="Welcome to the SECOP2 Electronic Contracts API! if you want to see the documentation go to /docs or /redoc")
+    return root_response(
+        message="Welcome to the SECOP2 Electronic Contracts API! if you want to see the documentation go to /docs or /redoc"
+    )
+
 
 @app.get(
     "/health",
     response_model=HealthResponse,
-    responses={200: {"model": HealthResponse, "description": "API and database are healthy"}, 500: {"model": ErrorResponse, "description": "Database dependency failed"}},
+    responses={
+        200: {"model": HealthResponse, "description": "API and database are healthy"},
+        500: {"model": ErrorResponse, "description": "Database dependency failed"},
+    },
     summary="Health check",
     description="Checks that the API and database are responding correctly.",
 )
@@ -61,7 +65,11 @@ async def health_check(db: Session = Depends(db_conn.get_db)):
 @app.get(
     "/stats",
     response_model=StatsResponse,
-    responses={200: {"model": StatsResponse, "description": "Estadísticas generales de la base de datos"}, 404: {"model": ErrorResponse, "description": "No statistics were found"}, 500: {"model": ErrorResponse, "description": "Unexpected error while querying statistics"}},
+    responses={
+        200: {"model": StatsResponse, "description": "Estadísticas generales de la base de datos"},
+        404: {"model": ErrorResponse, "description": "No statistics were found"},
+        500: {"model": ErrorResponse, "description": "Unexpected error while querying statistics"},
+    },
     summary="General statistics",
     description="Returns general metrics about the contracts catalog loaded in the database.",
 )
@@ -73,18 +81,17 @@ async def get_stats(db: Session = Depends(db_conn.get_db)):
         if stats is None:
             logger.error("No statistics found in the database")
             raise HTTPException(status_code=404, detail="Statistics not found")
-    
 
         return StatsResponse(
-            total_contracts= stats.total_contracts,
-            total_entities= stats.total_entities,
-            total_providers= stats.total_providers,
-            total_departments= stats.total_departments,
-            total_cities= stats.total_cities,
-            latest_signing_date= stats.latest_signing_date,
-            database_size= stats.db_size
+            total_contracts=stats.total_contracts,
+            total_entities=stats.total_entities,
+            total_providers=stats.total_providers,
+            total_departments=stats.total_departments,
+            total_cities=stats.total_cities,
+            latest_signing_date=stats.latest_signing_date,
+            database_size=stats.db_size,
         )
-    
+
     except HTTPException:
         raise
     except Exception as e:

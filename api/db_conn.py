@@ -16,9 +16,10 @@ except Exception as e:
 
 SessionLocal = sessionmaker(bind=engine)
 
+
 def get_db():
-    db = SessionLocal()        
+    db = SessionLocal()
     try:
-        yield db              
+        yield db
     finally:
-        db.close()          
+        db.close()
