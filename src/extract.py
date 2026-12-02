@@ -1,6 +1,5 @@
 import os
 import time
-from typing import Optional
 
 import pandas as pd
 import requests
@@ -9,6 +8,11 @@ from dotenv import load_dotenv
 from src.logger import get_logger
 
 logger = get_logger(__name__)
+
+
+class ExtractionError(Exception):
+    """Raised when data cannot be fetched from the SECOP II API."""
+
 
 load_dotenv()
 
@@ -20,15 +24,18 @@ if not secopii_api_url:
 app_token = os.getenv("SOCRATA_APP_TOKEN")  # optional but recommended
 
 
-def extract_data(where_clause=None, max_retries=3) -> Optional[pd.DataFrame]:
+def extract_data(where_clause=None, max_retries=3) -> pd.DataFrame:
     """Extract data from the SECOP II API using keyset pagination on :id.
 
     Args:
         where_clause: WHERE clause to filter the data.
+        max_retries: how many times to retry after a recoverable error.
 
     Returns:
         pd.DataFrame: the extracted data, or an empty DataFrame if there is no more data.
-        None if an error occurs.
+
+    Raises:
+        ExtractionError: if the API returns a non-recoverable error, or if every retry fails.
     """
     limit = 5000
 
@@ -96,7 +103,13 @@ def extract_data(where_clause=None, max_retries=3) -> Optional[pd.DataFrame]:
     headers = {"X-App-Token": app_token} if app_token else {}
 
     delay = 1  # initial delay for exponential backoff
+    last_error = None
     for attempt in range(max_retries + 1):
+        if attempt > 0:
+            logger.warning(f"{last_error}. Retrying in {delay}s (attempt {attempt}/{max_retries})...")
+            time.sleep(delay)
+            delay *= 2  # exponential backoff
+
         try:
             logger.info(f"Starting data extraction with WHERE clause: {where_clause}")
             response = requests.get(secopii_api_url, params=params, headers=headers, timeout=(60, 120))
@@ -115,20 +128,13 @@ def extract_data(where_clause=None, max_retries=3) -> Optional[pd.DataFrame]:
 
             recoverable_errors = [429, 500, 502, 503, 504, 408]
             if response.status_code in recoverable_errors:
-                logger.warning(f"Recoverable error: {response.status_code}. Retrying...")
-                delay *= 2  # exponential backoff
-                time.sleep(delay)
+                last_error = f"Recoverable error: HTTP {response.status_code}"
                 continue  # Retry the request
 
-            else:
-                logger.error(f"Error: {response.status_code} - {response.text}")
-                return None
+            raise ExtractionError(f"SECOP II API returned HTTP {response.status_code}: {response.text[:500]}")
 
         except (requests.exceptions.Timeout, requests.exceptions.ConnectionError) as e:
-            logger.error(f"Request failed: {e}. Retrying...")
-            delay *= 2  # exponential backoff
-            time.sleep(delay)
+            last_error = f"Request failed: {e}"
             continue  # Retry the request
 
-    logger.error("Max retries exceeded.")
-    return None
+    raise ExtractionError(f"Max retries ({max_retries}) exceeded. Last error: {last_error}")
