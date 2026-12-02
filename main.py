@@ -1,6 +1,5 @@
 import argparse
 import json
-from datetime import timedelta
 
 import pandas as pd
 
@@ -12,6 +11,7 @@ from src.load.load_entity import load_entity
 from src.load.load_location import load_location
 from src.load.load_provider import load_provider
 from src.logger import get_logger
+from src.soql import build_where_clause, incremental_start_dates
 from src.transform.contract import transform_contract_data
 from src.transform.dim_date import transform_date_data
 from src.transform.entity import transform_entity_data
@@ -49,35 +49,20 @@ def main() -> None:
     last_row_id = load_cursor() if args.mode == "initial" else None
 
     try:
+        # Incremental runs fix their start dates once, before paging. Recomputing them after each
+        # page would move them forward as new rows load, and skip rows further along the :id order.
+        since_update = since_signing = None
+        if args.mode == "incremental":
+            query = "SELECT MAX(id_last_update_date), MAX(id_signing_date) FROM {schema}.contract".format(schema=schema)
+            with engine.begin() as conn:
+                df = pd.read_sql_query(query, conn)
+
+            max_update_id, max_signing_id = (None if pd.isna(value) else value for value in df.iloc[0])
+            since_update, since_signing = incremental_start_dates(max_update_id, max_signing_id)
+            logger.info(f"Incremental run: updated since {since_update} or signed since {since_signing}")
+
         while True:
-            if args.mode == "initial":
-                where_clause = "fecha_de_firma IS NOT NULL"
-                if last_row_id is not None:
-                    where_clause += f" AND :id > '{last_row_id}'"
-
-            elif args.mode == "incremental":
-                query = """
-                        SELECT MAX(id_last_update_date), MAX(id_signing_date) FROM {schema}.contract
-                        """.format(schema=schema)
-
-                with engine.begin() as conn:
-                    df = pd.read_sql_query(query, conn)
-
-                last_update = pd.to_datetime(str(df.iloc[0, 0]), format="%Y%m%d")
-                last_signing = pd.to_datetime(str(df.iloc[0, 1]), format="%Y%m%d")
-
-                LOOKBACK_DAYS = 3
-
-                last_update = last_update - timedelta(days=LOOKBACK_DAYS)
-                last_signing = last_signing - timedelta(days=LOOKBACK_DAYS)
-
-                last_update = last_update.strftime("%Y-%m-%d")
-                last_signing = last_signing.strftime("%Y-%m-%d")
-
-                where_clause = f"(ultima_actualizacion >= '{last_update}' OR fecha_de_firma >= '{last_signing}')"
-                if last_row_id is not None:
-                    where_clause += f" AND :id > '{last_row_id}'"
-
+            where_clause = build_where_clause(args.mode, last_row_id, since_update, since_signing)
             data = extract_data(where_clause)
 
             if data.empty:  # No more data to fetch

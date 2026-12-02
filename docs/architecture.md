@@ -64,6 +64,10 @@ from the database and uses them to build the API query.
 
 Before querying the API, a **3-day lookback window** is applied to both dates. This allows the pipeline to capture late updates and prevents records from being missed due to delayed publication.
 
+These start dates are computed **once, at the start of the run**, and stay fixed while paging. Recomputing them after each chunk would move them forward as new rows are loaded and skip rows that come later in the `:id` order. If the `contract` table is empty, incremental mode stops with an error asking for an initial load first.
+
+The `$where` clause for both modes is built by `src/soql.py`, which escapes values as SoQL string literals.
+
 Pagination is performed using Socrata's internal `:id` field instead of `OFFSET`.
 
 This strategy, commonly known as **keyset pagination**, is recommended by Socrata for large datasets because it provides more stable performance when millions of records are involved.
