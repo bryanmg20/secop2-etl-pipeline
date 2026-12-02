@@ -21,7 +21,7 @@ SECOP II API
  Load
       │
       ▼
- PostgreSQL
+ PostgreSQL ──► FastAPI / Power BI
 ```
 
 The pipeline extracts public procurement contracts from the SECOP II Electronic Contracts API, transforms the raw data into a dimensional model, and loads it into a PostgreSQL database.
@@ -48,6 +48,8 @@ The pipeline supports two execution modes.
 The initial mode is intended to populate an empty database.
 
 Records are requested sequentially from the API using Socrata's special `:id` column until no more data is available.
+
+After every chunk is loaded, the last processed `:id` is saved to a local `offset.txt` checkpoint file. If the initial load is interrupted, running it again resumes from that checkpoint instead of starting over.
 
 ## Incremental Load
 
@@ -76,21 +78,13 @@ Dimension tables are loaded before the fact table to guarantee referential integ
 
 During loading, conflict resolution depends on the table.
 
-Some dimensions, such as `dim_date`, use:
-
-```sql
-ON CONFLICT DO NOTHING
-```
-
-because the information never changes once created.
-
-Other tables, such as `entity`, use:
-
-```sql
-ON CONFLICT DO UPDATE
-```
-
-allowing the pipeline to keep entity information synchronized with SECOP II whenever changes occur.
+| Table | Conflict key | Strategy | Why |
+|-------|--------------|----------|-----|
+| `location` | `(department, city)` | `ON CONFLICT DO NOTHING` | A location never changes once created |
+| `dim_date` | `id_date` | `ON CONFLICT DO NOTHING` | A date never changes once created |
+| `entity` | `id_entity` | `ON CONFLICT DO UPDATE` | Keeps entity information synchronized with SECOP II |
+| `provider` | `id_provider` | `ON CONFLICT DO UPDATE` | Keeps provider information synchronized |
+| `contract` | `id_contract` | `ON CONFLICT DO UPDATE` | Contracts change state, values and dates over time |
 
 This strategy prevents duplicated records while ensuring frequently updated entities remain current.
 
@@ -102,7 +96,7 @@ The pipeline includes several mechanisms to improve reliability.
 
 ## Retry Strategy
 
-Requests that fail due to temporary API errors (429, 500, 503 and 504) are automatically retried using **exponential backoff**.
+Requests that fail due to temporary API errors (408, 429, 500, 502, 503 and 504), timeouts or connection errors are automatically retried (up to 3 times) using **exponential backoff**.
 
 This reduces the likelihood of failures caused by rate limits or temporary service interruptions.
 
@@ -111,6 +105,14 @@ This reduces the likelihood of failures caused by rate limits or temporary servi
 Every loading operation is executed inside a database transaction.
 
 If an unexpected error occurs while loading a chunk, the transaction is rolled back, preventing partial writes and preserving database consistency.
+
+---
+
+# Scheduling and Deployment
+
+- **Database:** PostgreSQL 15 running on a DigitalOcean Droplet (`docker-compose.yml` runs the same version locally).
+- **Scheduling:** the GitHub Actions workflow `.github/workflows/incremental.yml` runs every day at 23:00 UTC (and on demand via `workflow_dispatch`). It connects to the Droplet over SSH and runs the incremental load script there.
+- **Secrets:** SSH credentials are stored as GitHub Actions secrets; database and API settings live in a `.env` file that is never committed.
 
 ---
 
@@ -123,6 +125,7 @@ Like every engineering solution, the current architecture involves trade-offs.
 | `ON CONFLICT DO UPDATE` | Keeps entity information synchronized | Corrupted source data could overwrite valid records. |
 | Chunk processing | Low memory consumption | Requires additional API requests. |
 | Incremental loading | Fast daily updates | Depends on checkpoint logic and update timestamps. |
-| GitHub Actions | Free and simple automation | Limited execution time and computing resources. |
+| GitHub Actions + SSH | Free and simple automation | No retries, backfills or task-level visibility; the job only triggers a script on the Droplet. |
+| `offset.txt` checkpoint | Simple resume for the initial load | Local file, lost if the machine changes. |
 
 At the moment, the pipeline assumes that SECOP II provides trustworthy and consistent data. Future versions may incorporate additional validation rules before updating existing records.

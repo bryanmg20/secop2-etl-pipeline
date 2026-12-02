@@ -28,7 +28,7 @@ Public entities that issue contracts through SECOP II.
 
 | Column | Type | Nullable | Description |
 |---|---|---|---|
-| `id_entity` | BIGINT | NOT NULL | Surrogate primary key, generated from `codigo_entidad` in source |
+| `id_entity` | BIGINT | NOT NULL | Primary key. Natural key taken from `codigo_entidad` in source |
 | `nit_entity` | BIGINT | NOT NULL | Legal tax identification number (NIT) of the entity |
 | `id_location` | INTEGER | NULL | Foreign key to `location` |
 | `name_entity` | VARCHAR(200) | NOT NULL | Official name of the entity (uppercase, no accents) |
@@ -50,7 +50,7 @@ Natural persons or legal entities that receive public contracts.
 
 | Column | Type | Nullable | Description |
 |---|---|---|---|
-| `id_provider` | BIGINT | NOT NULL | Surrogate primary key, generated from `codigo_proveedor` in source |
+| `id_provider` | BIGINT | NOT NULL | Primary key. Natural key taken from `codigo_proveedor` in source |
 | `type_of_provider` | VARCHAR(100) | NULL | Document type (e.g. NIT, Cédula de Ciudadanía) |
 | `provider_document` | VARCHAR(100) | NULL | Document number of the provider |
 | `name_provider` | VARCHAR(200) | NULL | Full name of the provider |

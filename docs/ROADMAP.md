@@ -155,6 +155,8 @@ Databricks / Delta Lake, Athena, Azure (ADLS, Data Factory), Terraform: solo si 
 
 ### [Sin publicar]
 - Roadmap creado.
+- GitHub Project, milestones, labels y protección de `main`.
+- Documentación revisada contra el código (README, arquitectura, diccionario, calidad de datos, `.env.example`).
 
 ### [0.1.0] — estado inicial
 - ETL en pandas → esquema estrella en PostgreSQL.
