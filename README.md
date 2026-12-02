@@ -104,6 +104,7 @@ uvicorn api.main:app --reload
 
 ## Documentation
 
+- [Roadmap](docs/ROADMAP.md)
 - [Architecture](docs/architecture.md)
 - [Data Dictionary](docs/data_dictionary.md)
 - [Data Modeling](assets/database_model.png)
