@@ -1,6 +1,8 @@
-import database
-from sqlalchemy.orm import sessionmaker
 import logging
+
+from sqlalchemy.orm import sessionmaker
+
+import database
 
 logger = logging.getLogger(__name__)
 

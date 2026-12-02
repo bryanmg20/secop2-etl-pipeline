@@ -1,6 +1,8 @@
-from . import utils
-import pandas as pd
 import logging
+
+import pandas as pd
+
+from . import utils
 
 logger = logging.getLogger(__name__)
 

@@ -2,6 +2,7 @@ import pandas as pd
 
 from src.transform.dim_date import transform_date_data
 
+
 def make_test_df(**overrides):
     base = {
         'fecha_de_inicio_del_contrato': ['2023-01-01', '2023-02-01', None, 'invalid-date'],

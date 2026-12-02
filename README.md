@@ -2,6 +2,7 @@
 
 <p align="center">
 
+[![CI](https://github.com/bryanmg20/secop2-etl-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/bryanmg20/secop2-etl-pipeline/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-4169E1?logo=postgresql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
@@ -96,6 +97,19 @@ After the initial load, run the pipeline in **incremental mode** to ingest only 
 ```bash
 python main.py --mode incremental
 ```
+
+### Running the Tests
+
+The transform tests for `entity` need a PostgreSQL database with the schema and a small seed:
+
+```bash
+psql -h localhost -U <user> -d <db> -f sql/schema.sql
+psql -h localhost -U <user> -d <db> -f tests/fixtures/seed.sql
+ruff check .
+pytest
+```
+
+The same steps run in CI on every pull request (`.github/workflows/ci.yml`).
 
 ### Running the API
 

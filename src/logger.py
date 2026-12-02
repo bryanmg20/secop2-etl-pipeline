@@ -2,6 +2,7 @@ import logging
 import os
 from logging.handlers import RotatingFileHandler
 
+
 def get_logger(name: str) -> logging.Logger:
     os.makedirs("logs", exist_ok=True)
     

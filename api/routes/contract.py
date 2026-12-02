@@ -1,11 +1,12 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy.orm import Session
-from api.db_conn import get_db
-from sqlalchemy import text
 import logging
 
-from api.schemas import ErrorResponse
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from api.db_conn import get_db
 from api.models import ContractFilterParams, ContractResponse, PaginationParams
+from api.schemas import ErrorResponse
 
 logger = logging.getLogger(__name__)
 
