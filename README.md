@@ -111,6 +111,15 @@ pytest
 
 The same steps run in CI on every pull request (`.github/workflows/ci.yml`).
 
+### Pre-commit Hooks
+
+Lint and format checks run automatically before each commit:
+
+```bash
+pre-commit install          # once per clone
+pre-commit run --all-files  # optional: check the whole repo
+```
+
 ### Running the API
 
 ```bash

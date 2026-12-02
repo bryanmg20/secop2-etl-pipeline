@@ -35,13 +35,9 @@ def main() -> None:
 
     # Set up argument parser for mode selection
     parser = argparse.ArgumentParser()
-    parser.add_argument(
-        "--mode",
-        choices=["initial", "incremental"],
-        required=True
-    )
+    parser.add_argument("--mode", choices=["initial", "incremental"], required=True)
     args = parser.parse_args()
-    
+
     # Establish database connection and create schema if it doesn't exist
     engine = database.get_connection()
     schema = "secop2ce"
@@ -49,21 +45,17 @@ def main() -> None:
     with engine.begin() as conn:
         database.create_schema(conn)
 
-
     # Load the last processed row ID from the cursor file
     last_row_id = load_cursor() if args.mode == "initial" else None
-        
 
     try:
         while True:
-
             if args.mode == "initial":
-                where_clause = "fecha_de_firma IS NOT NULL" 
+                where_clause = "fecha_de_firma IS NOT NULL"
                 if last_row_id is not None:
                     where_clause += f" AND :id > '{last_row_id}'"
 
             elif args.mode == "incremental":
-
                 query = """
                         SELECT MAX(id_last_update_date), MAX(id_signing_date) FROM {schema}.contract
                         """.format(schema=schema)
@@ -71,8 +63,8 @@ def main() -> None:
                 with engine.begin() as conn:
                     df = pd.read_sql_query(query, conn)
 
-                last_update = pd.to_datetime(str(df.iloc[0,0]), format="%Y%m%d")
-                last_signing = pd.to_datetime(str(df.iloc[0,1]), format="%Y%m%d")
+                last_update = pd.to_datetime(str(df.iloc[0, 0]), format="%Y%m%d")
+                last_signing = pd.to_datetime(str(df.iloc[0, 1]), format="%Y%m%d")
 
                 LOOKBACK_DAYS = 3
 
@@ -81,7 +73,6 @@ def main() -> None:
 
                 last_update = last_update.strftime("%Y-%m-%d")
                 last_signing = last_signing.strftime("%Y-%m-%d")
-
 
                 where_clause = f"(ultima_actualizacion >= '{last_update}' OR fecha_de_firma >= '{last_signing}')"
                 if last_row_id is not None:

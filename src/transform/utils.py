@@ -11,8 +11,9 @@ def remove_accents(text) -> str:
         str: The string without accents.
     """
     if isinstance(text, str):
-        return unicodedata.normalize('NFKD', text).encode('ascii', 'ignore').decode('utf-8')
+        return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("utf-8")
     return text
+
 
 def clean_text(series) -> pd.Series:
     """Clean a pandas Series by removing accents, converting to uppercase, and stripping unwanted characters.
@@ -21,6 +22,4 @@ def clean_text(series) -> pd.Series:
     Returns:
         pd.Series: The cleaned pandas Series.
     """
-    return series.apply(remove_accents).str.upper().str.strip('*/+-.,;:[] ')
-
-
+    return series.apply(remove_accents).str.upper().str.strip("*/+-.,;:[] ")

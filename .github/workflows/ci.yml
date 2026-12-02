@@ -52,6 +52,9 @@ jobs:
       - name: Lint (ruff)
         run: ruff check --output-format=github .
 
+      - name: Format check (ruff)
+        run: ruff format --check .
+
       - name: Create schema and seed test data
         run: |
           psql -h localhost -U ci -d secop2_test -v ON_ERROR_STOP=1 -f sql/schema.sql

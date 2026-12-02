@@ -34,8 +34,8 @@ FROM secop2ce.contract;
 
 -- Negative values in monetary fields
 SELECT COUNT(*) FROM secop2ce.contract
-WHERE contract_value < 0 
-OR paid_value < 0 
+WHERE contract_value < 0
+OR paid_value < 0
 OR pending_payment_value < 0;
 
 -- Dates outside the expected range
@@ -49,7 +49,7 @@ WHERE paid_value > contract_value;
 
 -- Liquidated contracts without a liquidation date
 SELECT COUNT(*) FROM secop2ce.contract
-WHERE liquidation = TRUE 
+WHERE liquidation = TRUE
 AND id_liquidation_start_date IS NULL;
 
 -- Contracts whose end date is before the start date
@@ -62,7 +62,7 @@ WHERE id_contract_start_date < id_signing_date;
 
 -- Percentage of null dates
 with total_null_dates as (
-    SELECT 
+    SELECT
         COUNT(*) as total,
         COUNT(*) FILTER (WHERE id_signing_date IS NULL) as null_signing_date,
         COUNT(*) FILTER (WHERE id_contract_start_date IS NULL) as null_contract_start_date,
@@ -71,7 +71,7 @@ with total_null_dates as (
         COUNT(*) FILTER (WHERE id_liquidation_end_date IS NULL) as null_liquidation_end_date
     FROM secop2ce.contract
 )
-SELECT 
+SELECT
     total,
     null_signing_date,
     null_contract_start_date,
@@ -84,4 +84,3 @@ SELECT
     (null_liquidation_start_date::float / total) * 100 as pct_null_liquidation_start_date,
     (null_liquidation_end_date::float / total) * 100 as pct_null_liquidation_end_date
     FROM total_null_dates;
-
