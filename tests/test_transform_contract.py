@@ -1,5 +1,6 @@
 # tests/test_transform_contract.py
 import pandas as pd
+
 from src.transform.contract import transform_contract_data
 
 # ---- fixture: minimal valid DataFrame to reuse across several tests ----

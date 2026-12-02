@@ -1,17 +1,18 @@
-from fastapi import FastAPI, Depends, HTTPException
-from sqlalchemy.orm import Session
-from sqlalchemy import text
-from . import db_conn
 import logging
-from .schemas import ErrorResponse
+
+from fastapi import Depends, FastAPI, HTTPException
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from . import db_conn
 from .models import HealthResponse, StatsResponse, root_response
 from .queries.stats import STATS_QUERY
+from .routes.actors import app as actors_router
+from .routes.contract import app as contract_router
+from .routes.rankings import app as ranking_router
+from .schemas import ErrorResponse
 
 logger = logging.getLogger(__name__)
-
-from .routes.rankings import app as ranking_router
-from .routes.contract import app as contract_router
-from .routes.actors import app as actors_router
 
 app = FastAPI(
     title="SECOP II Electronics Contracts API",

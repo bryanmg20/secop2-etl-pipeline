@@ -1,5 +1,7 @@
 import pandas as pd
-from src.transform.utils import remove_accents, clean_text
+
+from src.transform.utils import clean_text, remove_accents
+
 
 def test_normal_cases_remove_accents():
     assert remove_accents("café") == "cafe"
@@ -20,7 +22,7 @@ def test_edge_cases_remove_accents():
     assert remove_accents("São Paulo?") == "Sao Paulo?"
     assert remove_accents("façade,") == "facade,"
     assert remove_accents(123) == 123 # Non-string input should return the same value
-    assert remove_accents(None) == None # Non-string input should return the same value
+    assert remove_accents(None) is None # Non-string input should return the same value
 
 
 def test_clean_text_mayusculas():

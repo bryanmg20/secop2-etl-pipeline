@@ -1,9 +1,10 @@
 import os
-from dotenv import load_dotenv
-import pandas as pd
-import requests
 import time
 from typing import Optional
+
+import pandas as pd
+import requests
+from dotenv import load_dotenv
 
 from src.logger import get_logger
 

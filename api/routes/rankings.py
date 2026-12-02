@@ -1,11 +1,18 @@
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
-from api.db_conn import get_db
-from sqlalchemy import text
-from api.schemas import ErrorResponse
-from api.models import ContractsByDepartmentResponse, ContractsByYearResponse, TopEntitiesResponse, TopProvidersResponse
-from api.queries.rankings import CONTRACTS_BY_DEPARTMENT_QUERY, CONTRACTS_BY_YEAR_QUERY, TOP_ENTITIES_QUERY, TOP_PROVIDERS_QUERY
 import logging
+
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from api.db_conn import get_db
+from api.models import ContractsByDepartmentResponse, ContractsByYearResponse, TopEntitiesResponse, TopProvidersResponse
+from api.queries.rankings import (
+    CONTRACTS_BY_DEPARTMENT_QUERY,
+    CONTRACTS_BY_YEAR_QUERY,
+    TOP_ENTITIES_QUERY,
+    TOP_PROVIDERS_QUERY,
+)
+from api.schemas import ErrorResponse
 
 logger = logging.getLogger(__name__)
 
@@ -33,11 +40,11 @@ async def get_top_providers(db: Session = Depends(get_db)):
             for provider in top_providers
         ]
 
-    except HTTPException as e:
+    except HTTPException:
         raise
     except Exception as e:
         logger.error(f"Error in /top-providers: {e}")
-        raise HTTPException(status_code=500, detail=f"Error retrieving top providers")
+        raise HTTPException(status_code=500, detail="Error retrieving top providers")
 #top-entities
 @app.get(
     "/top-entities",
@@ -61,11 +68,11 @@ async def get_top_entities(db: Session = Depends(get_db)):
             for entity in top_entities
         ]
 
-    except HTTPException as e:
+    except HTTPException:
         raise
     except Exception as e:
         logger.error(f"Error in /top-entities: {e}")
-        raise HTTPException(status_code=500, detail=f"Error retrieving top entities")
+        raise HTTPException(status_code=500, detail="Error retrieving top entities")
 
 @app.get(
     "/by-department",
@@ -90,11 +97,11 @@ async def get_contracts_by_department(db: Session = Depends(get_db)):
             for department in contracts_by_department
         ]
 
-    except HTTPException as e:
+    except HTTPException:
         raise
     except Exception as e:
         logger.error(f"Error in /by-department: {e}")
-        raise HTTPException(status_code=500, detail=f"Error retrieving contracts by department")
+        raise HTTPException(status_code=500, detail="Error retrieving contracts by department")
 
 @app.get(
     "/by-year",
@@ -119,8 +126,8 @@ async def get_contracts_by_year(db: Session = Depends(get_db)):
             for year in contracts_by_year
         ]
 
-    except HTTPException as e:
+    except HTTPException:
         raise
     except Exception as e:
         logger.error(f"Error in /by-year: {e}")
-        raise HTTPException(status_code=500, detail=f"Error retrieving contracts by year")
+        raise HTTPException(status_code=500, detail="Error retrieving contracts by year")

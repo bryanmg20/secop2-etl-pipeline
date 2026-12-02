@@ -1,5 +1,7 @@
-import pandas as pd
 import unicodedata
+
+import pandas as pd
+
 
 def remove_accents(text) -> str:
     """Remove accents from a given string.
