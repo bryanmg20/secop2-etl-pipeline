@@ -98,6 +98,6 @@ This is a significant finding. In Colombia it is legally possible for a contract
 
 ## Notes
 
-- All quality tests are available in `sql/quality_tests.sql`
+- All quality tests are available in `sql/quality_test.sql`
 - Data is sourced directly from SECOP II without modification beyond type conversion, deduplication and normalization
 - Inconsistencies reflect the state of the source system and are documented here for transparency

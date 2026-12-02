@@ -25,7 +25,7 @@ This project automates the complete ETL process by:
 - Cleaning and validating raw records.
 - Transforming the data into a Star Schema.
 - Loading the processed data into PostgreSQL.
-- Running automatically through GitHub Actions.
+- Running daily: a scheduled GitHub Actions workflow triggers the pipeline on a DigitalOcean Droplet.
 
 ---
 
@@ -56,6 +56,7 @@ Clone the repository:
 
 ```bash
 git clone https://github.com/bryanmg20/secop2-etl-pipeline.git
+cd secop2-etl-pipeline
 ```
 
 Install dependencies:
@@ -70,7 +71,7 @@ Create a `.env` file from the provided template:
 cp .env.example .env
 ```
 
-Update the environment variables with your own configuration.
+Update the environment variables with your own configuration (see the comments in `.env.example`).
 
 Start PostgreSQL:
 
@@ -107,6 +108,7 @@ uvicorn api.main:app --reload
 - [Roadmap](docs/ROADMAP.md)
 - [Architecture](docs/architecture.md)
 - [Data Dictionary](docs/data_dictionary.md)
+- [Data Quality Report](docs/data-quality.md)
 - [Data Modeling](assets/database_model.png)
 
 ## API Documentation
@@ -116,16 +118,26 @@ The API is available through FastAPI and can be explored interactively at:
 - `/docs` for Swagger UI
 - `/redoc` for ReDoc
 
-Key capabilities:
+Endpoints:
 
-- List contracts with pagination and filtering
-- Search contracts, entities and providers
-- Retrieve aggregate statistics and rankings
+| Group | Endpoint | Description |
+|-------|----------|-------------|
+| General | `GET /health` | API and database health check |
+| General | `GET /stats` | General metrics of the loaded data |
+| Contracts | `GET /contracts/` | List contracts (paginated) |
+| Contracts | `GET /contracts/search?q=` | Free-text search |
+| Contracts | `GET /contracts/filter` | Filter by state, type, method, year, department, value range… |
+| Contracts | `GET /contracts/{id_contract}` | Contract detail |
+| Contracts | `GET /contracts/entity/{nit_entity}` | Contracts of an entity |
+| Contracts | `GET /contracts/provider/{nit_cc_provider}` | Contracts of a provider |
+| Rankings | `GET /contracts/top-providers`, `/top-entities`, `/by-department`, `/by-year` | Aggregated rankings |
+| Actors | `GET /search/entity`, `GET /search/provider` | Search entities and providers |
+| Actors | `GET /entity/{id_entity}`, `GET /provider/{id_provider}` | Entity / provider profile |
 
 Example usage:
 
 ```bash
-curl http://localhost:8000/contracts/?limit=10&offset=0
-curl http://localhost:8000/contracts/filter?contract_type=Service%20provision&year=2024
-curl http://localhost:8000/health
+curl "http://localhost:8000/contracts/?limit=10&offset=0"
+curl "http://localhost:8000/contracts/filter?contract_type=Prestaci%C3%B3n%20de%20servicios&year=2024"
+curl "http://localhost:8000/health"
 ```
