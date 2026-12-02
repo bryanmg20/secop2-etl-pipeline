@@ -151,6 +151,7 @@ Databricks / Delta Lake, Athena, Azure (ADLS, Data Factory), Terraform: only if 
 | 2026-12-01 | 0 | Phase 0 split in two: 0.1 organization, 0.2 code; CodeRabbit evaluated in 0.2 | CodeRabbit is not essential and its cost must be confirmed |
 | 2026-12-01 | 0 | `main` protection moved forward to 0.1; everything goes through PRs from now on | Practice the PR workflow from the very first change |
 | 2026-12-01 | 0 | All documentation and the GitHub Project in English | Consistency with the codebase and a wider audience |
+| 2026-12-01 | 0 | Python 3.12 and pandas pinned to 2.3.x (not 3.x) | pandas 3 changes defaults (string dtype, copy-on-write) and deprecates `inplace`; migrating is a separate task |
 
 ## 8. Changelog
 

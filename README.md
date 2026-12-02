@@ -59,10 +59,12 @@ git clone https://github.com/bryanmg20/secop2-etl-pipeline.git
 cd secop2-etl-pipeline
 ```
 
-Install dependencies:
+Create a virtual environment (Python 3.12) and install the dependencies:
 
 ```bash
-pip install -r requirements.txt
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-dev.txt   # or requirements.txt for runtime only
 ```
 
 Create a `.env` file from the provided template:
