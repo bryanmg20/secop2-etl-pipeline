@@ -1,16 +1,16 @@
-services:              
-  database_secop2:          
-    image: postgres:15 
-    environment:        # variables de entorno dentro del contenedor
-      POSTGRES_DB: "${DB_NAME}"      
-      POSTGRES_USER: "${DB_USER}"    
-      POSTGRES_PASSWORD: "${DB_PASSWORD}" 
+services:
+  database_secop2:
+    image: postgres:15
+    environment:        # environment variables inside the container
+      POSTGRES_DB: "${DB_NAME}"
+      POSTGRES_USER: "${DB_USER}"
+      POSTGRES_PASSWORD: "${DB_PASSWORD}"
     ports:
-      - "${DB_PORT}:5432"     # puerto_tu_maquina:puerto_contenedor
+      - "${DB_PORT}:5432"     # host_port:container_port
     volumes:
-      - postgres_data:/var/lib/postgresql/data  # donde guarda los datos
-                                                # para que persistan
+      - postgres_data:/var/lib/postgresql/data  # where the data is stored
+                                                # so it persists
 
 volumes:
-  postgres_data:        # define el volumen para que los datos no 
-                        # se pierdan cuando apagas el contenedor
+  postgres_data:        # named volume so the data is not lost
+                        # when the container is removed

@@ -1,5 +1,5 @@
 
-#Que departamentos tienen mas contratos firmados?
+-- Which departments have the most signed contracts?
 WITH 
 department_per_entity AS (
 SELECT e.id_entity, l.department FROM entity AS e
@@ -11,18 +11,18 @@ GROUP BY l.department
 ORDER BY total_contracts DESC
 
 
-#¿Qué tipo de contrato mueve más dinero?
+-- Which contract type moves the most money?
 SELECT contract_type, SUM(contract_value) AS total_value_contracts FROM contract 
 GROUP BY contract_type 
 ORDER BY total_value_contracts DESC
 
-#¿Qué entidades contratan más?
+-- Which entities sign the most contracts?
 SELECT e.id_entity, e.name_entity, COUNT(1) AS total_contracts FROM entity AS e
 INNER JOIN contract AS c ON e.id_entity = c.id_entity
 GROUP BY e.id_entity, e.name_entity
 ORDER BY total_contracts DESC
 
-#Cuanto es el periodo de tiempo que acuerdan liquidar los contratos en promedio?
+-- On average, how long is the agreed liquidation period of a contract?
 WITH period_liquidation AS (
     SELECT d1.date AS start_liquidation, d2.date AS end_liquidation FROM contract AS c
     INNER JOIN dim_date AS d1 ON c.id_liquidation_start_date = d1.id_date
@@ -30,7 +30,7 @@ WITH period_liquidation AS (
 )
 SELECT AVG(end_liquidation - start_liquidation) AS average_liquidation_period FROM period_liquidation
 
-#evolucion entre los dos años:
+-- Evolution between the two years:
 SELECT 
     d.year,
     COUNT(1) AS total_contracts,

@@ -1,21 +1,21 @@
 
-#Pruebas de calidad
--- Contratos con id_entity que no existe en entity
+-- Data quality tests
+-- Contracts whose id_entity does not exist in entity
 SELECT COUNT(*) FROM secop2ce.contract c
 LEFT JOIN secop2ce.entity e ON c.id_entity = e.id_entity
 WHERE c.id_entity IS NOT NULL AND e.id_entity IS NULL;
 
--- Contratos con id_provider que no existe en provider
+-- Contracts whose id_provider does not exist in provider
 SELECT COUNT(*) FROM secop2ce.contract c
 LEFT JOIN secop2ce.provider p ON c.id_provider = p.id_provider
 WHERE c.id_provider IS NOT NULL AND p.id_provider IS NULL;
 
--- Contratos con fechas que no existen en dim_date
+-- Contracts with dates that do not exist in dim_date
 SELECT COUNT(*) FROM secop2ce.contract c
 LEFT JOIN secop2ce.dim_date d ON c.id_signing_date = d.id_date
 WHERE c.id_signing_date IS NOT NULL AND d.id_date IS NULL;
 
--- duplicados
+-- Duplicates
 SELECT id_contract, COUNT(*) FROM secop2ce.contract
 GROUP BY id_contract HAVING COUNT(*) > 1;
 
@@ -32,35 +32,35 @@ SELECT
 FROM secop2ce.contract;
 
 
--- Valores negativos en campos monetarios
+-- Negative values in monetary fields
 SELECT COUNT(*) FROM secop2ce.contract
 WHERE contract_value < 0 
 OR paid_value < 0 
 OR pending_payment_value < 0;
 
--- Fechas fuera del rango esperado
+-- Dates outside the expected range
 SELECT COUNT(*) FROM secop2ce.dim_date
 WHERE year < 2000 OR year > 2050;
 
 
--- Valor pagado mayor que valor del contrato
+-- Paid value greater than contract value
 SELECT COUNT(*) FROM secop2ce.contract
 WHERE paid_value > contract_value;
 
--- Contratos liquidados sin fecha de liquidación
+-- Liquidated contracts without a liquidation date
 SELECT COUNT(*) FROM secop2ce.contract
 WHERE liquidation = TRUE 
 AND id_liquidation_start_date IS NULL;
 
--- Contratos con fechas de fin antes de la fecha de inicio
+-- Contracts whose end date is before the start date
 SELECT COUNT(*) FROM secop2ce.contract
 WHERE id_contract_start_date > id_contract_end_date
 
--- Contratos con fecha de inicio antes de la fecha de firma
+-- Contracts whose start date is before the signing date
 SELECT COUNT(*) FROM secop2ce.contract
 WHERE id_contract_start_date < id_signing_date;
 
--- Porcentaje denulos de fechas
+-- Percentage of null dates
 with total_null_dates as (
     SELECT 
         COUNT(*) as total,
